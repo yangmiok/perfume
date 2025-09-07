@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>香水展示</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f9f9f9;
+      font-family: "Helvetica Neue", sans-serif;
+      color: #333;
+      overflow-x: hidden;
+    }
+    h1 {
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.5rem;
+      color: #444;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      padding: 1rem;
+    }
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 1 / 1.618;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9);
+      justify-content: center;
+      align-items: center;
+    }
+    .lightbox img {
+      max-width: 90%;
+      max-height: 80%;
+      border-radius: 10px;
+    }
+    .back {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #444;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <h1 id="brand-title">香水展示</h1>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="preview" id="lightbox-img">
+  </div>
+
+  <a href="index.html" class="back">返回列表</a>
+
+  <script>
+    // 解析 URL 参数中的 brand
+    const urlParams = new URLSearchParams(window.location.search);
+    const brand = urlParams.get("brand") || "Chanel";
+    document.getElementById("brand-title").innerText = brand + " 香水展示";
+
+    // 假设每个品牌有 1.jpg ~ 6.jpg（你可以根据实际数量改）
+    const imageCount = 6;
+    const gallery = document.getElementById("gallery");
+    const images = [];
+
+    for (let i = 1; i <= imageCount; i++) {
+      let imgPath = `images/${brand}/${i}.jpg`;
+      let img = document.createElement("img");
+      img.src = imgPath;
+      img.alt = `${brand} perfume ${i}`;
+      gallery.appendChild(img);
+      images.push(img);
+    }
+
+    // lightbox 功能
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    let currentIndex = 0;
+
+    images.forEach((img, index) => {
+      img.addEventListener("click", () => {
+        lightbox.style.display = "flex";
+        lightboxImg.src = img.src;
+        currentIndex = index;
+      });
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.style.display = "none";
+    });
+
+    // 滑动切换
+    let startX = 0;
+    lightbox.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+    });
+    lightbox.addEventListener("touchend", (e) => {
+      let endX = e.changedTouches[0].clientX;
+      if (endX - startX > 50) {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+      } else if (startX - endX > 50) {
+        currentIndex = (currentIndex + 1) % images.length;
+      }
+      lightboxImg.src = images[currentIndex].src;
+    });
+  </script>
+</body>
+</html>
