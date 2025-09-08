@@ -1,84 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>品牌详情</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper/swiper-bundle.min.css"/>
+  <title>香水展示</title>
   <style>
     body {
-      font-family: "Helvetica Neue", sans-serif;
-      background: #f9f9f9;
       margin: 0;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
+      background: #f9f9f9;
+      font-family: "Helvetica Neue", sans-serif;
+      color: #333;
+      overflow-x: hidden;
     }
-    .swiper {
-      flex: 1;
+    h1 {
+      text-align: center;
+      padding: 1rem;
+      font-size: clamp(1.5rem, 2vw, 2rem);
+      color: #444;
     }
-    .swiper-slide {
-      display: flex;
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 15px;
+      padding: 1rem;
+    }
+    .gallery img {
+      width: 100%;
+      aspect-ratio: 1 / 1.618;
+      object-fit: cover;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.9);
       justify-content: center;
       align-items: center;
+      z-index: 1000;
     }
-    .swiper-slide img {
+    .lightbox img {
       max-width: 90%;
-      max-height: 80vh;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-      transition: transform 0.3s ease-in-out;
+      max-height: 80%;
+      border-radius: 10px;
+      opacity: 1;
+      transition: opacity 0.5s ease; /* 渐变过渡 */
     }
-    .swiper-slide img:active {
-      transform: scale(1.05);
+    .lightbox img.fade-out {
+      opacity: 0;
     }
-    .back-btn {
-      background: #333;
+    .back {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #444;
       color: white;
-      border: none;
-      padding: 14px;
-      border-radius: 12px;
-      margin: 20px auto;
-      font-size: 16px;
-      cursor: pointer;
-      display: block;
-      width: 90%;
-      max-width: 300px;
-      transition: background 0.3s;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
     }
-    .back-btn:hover {
-      background: #555;
+
+    @media (min-width: 768px) {
+      h1 { font-size: 2rem; }
+      .gallery { gap: 20px; }
     }
   </style>
 </head>
 <body>
-  <!-- Swiper -->
-  <div class="swiper mySwiper">
-    <div class="swiper-wrapper">
-      <div class="swiper-slide"><img src="images/LV/1.jpg" alt="LV 1"></div>
-      <div class="swiper-slide"><img src="images/LV/2.jpg" alt="LV 2"></div>
-      <div class="swiper-slide"><img src="images/LV/3.jpg" alt="LV 3"></div>
-      <div class="swiper-slide"><img src="images/LV/4.jpg" alt="LV 4"></div>
-    </div>
-    <!-- 分页 -->
-    <div class="swiper-pagination"></div>
+  <h1 id="brand-title">香水展示</h1>
+  <div class="gallery" id="gallery"></div>
+
+  <div class="lightbox" id="lightbox">
+    <img src="" alt="preview" id="lightbox-img">
   </div>
 
-  <!-- 返回按钮 -->
-  <button class="back-btn" onclick="window.location.href='index.html'">返回首页</button>
+  <a href="index.html" class="back">返回列表</a>
 
-  <script src="https://cdn.jsdelivr.net/npm/swiper/swiper-bundle.min.js"></script>
   <script>
-    var swiper = new Swiper(".mySwiper", {
-      effect: "fade",   // 渐变切换效果
-      fadeEffect: {
-        crossFade: true
-      },
-      pagination: {
-        el: ".swiper-pagination",
-        clickable: true,
-      },
-      keyboard: true,   // 支持键盘操作（iPad外接键盘也能用）
+    // 解析 URL 参数中的 brand
+    const urlParams = new URLSearchParams(window.location.search);
+    const brand = urlParams.get("brand") || "LV";
+    document.getElementById("brand-title").innerText = brand + " 香水展示";
+
+    // 假设每个品牌有 1.jpg ~ 6.jpg
+    const imageCount = 6;
+    const gallery = document.getElementById("gallery");
+    const images = [];
+
+    for (let i = 1; i <= imageCount; i++) {
+      let imgPath = `images/${brand}/${i}.jpg`;
+      let img = document.createElement("img");
+      img.src = imgPath;
+      img.alt = `${brand} perfume ${i}`;
+      gallery.appendChild(img);
+      images.push(img);
+    }
+
+    // lightbox 功能
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    let currentIndex = 0;
+
+    images.forEach((img, index) => {
+      img.addEventListener("click", () => {
+        lightbox.style.display = "flex";
+        lightboxImg.src = img.src;
+        currentIndex = index;
+      });
+    });
+
+    lightbox.addEventListener("click", () => {
+      lightbox.style.display = "none";
+    });
+
+    // 切换图片时带渐变
+    function showImageWithFade(newIndex) {
+      lightboxImg.classList.add("fade-out");
+      setTimeout(() => {
+        lightboxImg.src = images[newIndex].src;
+        lightboxImg.classList.remove("fade-out");
+      }, 300); // 等待淡出完成再换图
+    }
+
+    // 滑动切换
+    let startX = 0;
+    lightbox.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+    });
+    lightbox.addEventListener("touchend", (e) => {
+      let endX = e.changedTouches[0].clientX;
+      if (endX - startX > 50) {
+        currentIndex = (currentIndex - 1 + images.length) % images.length;
+        showImageWithFade(currentIndex);
+      } else if (startX - endX > 50) {
+        currentIndex = (currentIndex + 1) % images.length;
+        showImageWithFade(currentIndex);
+      }
     });
   </script>
 </body>
