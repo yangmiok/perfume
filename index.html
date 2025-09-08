@@ -14,12 +14,12 @@
     h1 {
       text-align: center;
       padding: 1rem;
-      font-size: 1.5rem;
+      font-size: clamp(1.5rem, 2vw, 2rem);
       color: #444;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 15px;
       padding: 1rem;
     }
